@@ -6,7 +6,7 @@ English | [繁體中文](README.zh-TW.md)
 
 ASP.NET Core (.NET 10) LINE Messaging API bot demo: webhook signature verification, keyword and FAQ replies, quick-reply buttons.
 
-A LINE bot demo built with ASP.NET Core: it verifies the LINE signature, answers frequently asked questions by keyword, and attaches quick-reply buttons to every reply. The demo shop is a fictional café, "Forest Café (森林咖啡)". The bot replies in Chinese.
+A LINE bot demo built with ASP.NET Core: it verifies the LINE signature, answers frequently asked questions by keyword, and attaches quick-reply buttons to every reply. The demo shop is a fictional café, "Forest Café". The reply content comes in English (`faq.en.json`) and Traditional Chinese (`faq.json`, the default).
 
 ## What problem it solves
 
@@ -14,22 +14,26 @@ A LINE bot demo built with ASP.NET Core: it verifies the LINE signature, answers
 - Nobody replies outside business hours, so customers wait without an answer
 - LINE's built-in keyword replies are too rigid and hard to maintain
 
-This bot answers automatically 24 hours a day, and **the shop only has to edit one `faq.json` file to update the replies**. Changes take effect as soon as the file is saved, with no restart needed.
+This bot answers automatically 24 hours a day, and **the shop only has to edit one JSON file to update the replies**. Changes take effect as soon as the file is saved, with no restart needed.
 
 ## Demo
 
-<img src="docs/images/linebot-demo.gif" alt="Asking about opening hours in LINE, tapping a quick-reply button, asking about the pet policy, and the reply when the bot has no answer" width="360">
+![English conversation: opening hours, parking, pet policy, and a question the bot cannot answer](docs/images/en/chat.png)
 
-A recording of a real conversation in LINE: asking about opening hours, tapping a quick-reply button, asking about the pet policy, and a question the bot cannot answer.
+The chat view above is drawn from the bot's actual replies to these messages:
 
 | User input | Bot reply |
 |---|---|
-| 請問幾點開門？ (What time do you open?) | 營業時間：週二至週日 09:00–18:00… (Opening hours: Tuesday to Sunday, 09:00–18:00…) |
-| 可以帶狗嗎 (Can I bring a dog?) | 歡迎毛小孩！請全程牽繩或放推車… (Pets are welcome! Please keep them on a leash or in a stroller at all times…) |
-| 說明 (Help) | Lists all the questions you can ask |
-| (Tap the "停車資訊" (Parking info) button below) | 店門口可停機車… (Motorcycles can be parked in front of the shop…) |
-| 你們老闆是誰 (Who is your owner?) | 抱歉，這個問題我還不會回答…（附常見問題按鈕） (Sorry, I can't answer this question yet… with FAQ buttons attached) |
-| (Send a sticker) | 目前我只看得懂文字訊息喔～ (For now I can only understand text messages~) |
+| What time do you open? | Opening hours: Tuesday to Sunday, 09:00–18:00… |
+| Can I bring my dog? | Pets are welcome! Please keep them on a leash or in a stroller… |
+| help | Lists all the questions you can ask |
+| (Tap the "Parking" button below) | Scooters can park in front of the shop… |
+| Who is the owner? | Sorry, I can't answer that one yet… (with FAQ buttons attached) |
+| (Send a sticker) | I can only read text messages for now… |
+
+A recording of a real conversation in the LINE app, with the Chinese content:
+
+<img src="docs/images/linebot-demo.gif" alt="Recording in the LINE app: asking about opening hours, tapping a quick-reply button, asking about the pet policy, and the reply when the bot has no answer" width="360">
 
 ## How it works
 
@@ -38,13 +42,13 @@ sequenceDiagram
     participant U as User (LINE app)
     participant L as LINE platform
     participant B as LineBotDemo
-    U->>L: Sends message "幾點開門？" (What time do you open?)
+    U->>L: Sends message "What time do you open?"
     L->>B: POST /webhook (with X-Line-Signature)
     B->>B: Verify signature (HMAC-SHA256)
     alt Invalid signature
         B-->>L: 401, not processed
     else Valid signature
-        B->>B: Match keywords in faq.json
+        B->>B: Match keywords in the reply file
         B->>L: Reply API (answer + quick-reply buttons)
         B-->>L: 200
         L->>U: Shows the reply
@@ -54,13 +58,13 @@ sequenceDiagram
 ## Key features
 
 - **Signature verification**: computes HMAC-SHA256 over the raw request body with the channel secret and compares it in constant time, rejecting forged requests
-- **FAQ matching**: a topic sent by a button tap takes priority; typed questions are scored by the keywords they hit, and the best-matching question is chosen
+- **FAQ matching**: a topic sent by a button tap takes priority; typed questions are scored by the keywords they hit, and the best-matching question is chosen. English keywords match from the start of a word, so "cat" does not match "location"
 - **Quick-reply buttons**: every reply carries FAQ buttons so customers do not have to type (within LINE's limits of 13 buttons and 20 characters per label)
-- **Edit content without restarting**: `faq.json` is reloaded automatically when saved
+- **Edit content without restarting**: the reply file is reloaded automatically when saved
 - **Robust**: a failed reply to one event does not affect other events; the "Verify" button in the LINE console passes as-is
 - **No secrets in code**: secrets are read only from user-secrets or environment variables; if one is missing, the app fails at startup with a clear message (in Chinese)
 - **Privacy**: logs record only the reply type and the matched topic, never user IDs or message content
-- **Tested**: 31 tests covering signatures, reply logic, and the whole webhook (WebApplicationFactory)
+- **Tested**: 45 tests covering signatures, reply logic, and the whole webhook (WebApplicationFactory)
 
 ## Local setup
 
@@ -86,7 +90,8 @@ dotnet user-secrets set "Line:ChannelAccessToken" "<your channel access token>" 
 ### 3. Start the app
 
 ```bash
-dotnet run --project src/LineBotDemo
+dotnet run --project src/LineBotDemo --launch-profile http-en   # English replies
+dotnet run --project src/LineBotDemo                            # Chinese replies
 # Now listening on: http://localhost:5080
 ```
 
@@ -111,7 +116,7 @@ ngrok http 5080
 2. In **Webhook URL**, enter the URL from the previous step followed by `/webhook`, for example `https://xxxx.devtunnels.ms/webhook`
 3. Click **Verify**; Success means it works
 4. Turn on **Use webhook**
-5. Add the official account as a friend on your phone and send "說明" (Help) to try it out
+5. Add the official account as a friend on your phone and send "help" to try it out
 
 ### Run the tests
 
@@ -121,23 +126,21 @@ dotnet test
 
 ## Changing the replies
 
-Edit `src/LineBotDemo/faq.json`. Changes take effect as soon as you save:
+Edit `src/LineBotDemo/faq.en.json` (English) or `faq.json` (Chinese). Changes take effect as soon as you save:
 
 ```json
 {
-  "Title": "營業時間",
-  "Keywords": [ "幾點", "開門", "營業", "公休" ],
-  "Answer": "營業時間：\n週二至週日 09:00–18:00"
+  "Title": "Opening hours",
+  "Keywords": [ "what time", "open", "close", "hours" ],
+  "Answer": "Opening hours:\nTuesday to Sunday, 09:00–18:00"
 }
 ```
-
-(The example above is in Chinese because the bot matches and replies in Chinese. "營業時間" = opening hours; the keywords mean "what time", "open", "business", "closed day"; the answer reads "Opening hours: Tuesday to Sunday 09:00–18:00".)
 
 - `Title`: the question topic, also the text on the button
 - `Keywords`: a message matches if it contains any of these keywords
 - `Answer`: the reply text; `\n` is a line break
 
-The same file also lets you change the welcome message (`Welcome`) and the reply used when the bot does not understand (`Fallback`).
+The same file also lets you change the welcome message (`Welcome`), the first line of the help reply (`HelpIntro`) and the reply used when the bot does not understand (`Fallback`).
 
 ## Deployment
 
@@ -147,13 +150,14 @@ You can deploy to Azure App Service, any host that supports .NET, or Docker. Set
 |---|---|
 | `Line__ChannelSecret` | Channel secret |
 | `Line__ChannelAccessToken` | Channel access token |
+| `FaqFile` | Reply file to use, for example `faq.en.json`; `faq.json` if not set |
 
 ## Project structure
 
 ```text
 src/LineBotDemo/
   Program.cs                    Configuration, POST /webhook
-  faq.json                      Reply content (the shop can edit it)
+  faq.json, faq.en.json         Reply content in Chinese and English (the shop can edit it)
   Line/LineSignatureValidator.cs  X-Line-Signature verification
   Line/LineMessagingClient.cs     Calls the LINE Reply API
   Line/LineModels.cs              Data structures for webhooks and messages

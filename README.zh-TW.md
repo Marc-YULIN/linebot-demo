@@ -60,7 +60,7 @@ sequenceDiagram
 - **穩定**：單一事件回覆失敗不影響其他事件；LINE 後台的「Verify」可直接通過
 - **密鑰不進程式碼**：只從 user-secrets 或環境變數讀取，缺少時啟動就失敗並用中文說明
 - **隱私**：日誌只記錄回覆類型與命中的題目，不記錄使用者 ID 與訊息內容
-- **有測試**：簽章、回覆邏輯、整個 webhook（WebApplicationFactory）共 31 個測試
+- **有測試**：簽章、回覆邏輯、整個 webhook（WebApplicationFactory）共 45 個測試
 
 ## 本機測試步驟
 
@@ -135,7 +135,9 @@ dotnet test
 - `Keywords`：訊息包含任一關鍵字就算命中
 - `Answer`：回覆內容，`\n` 是換行
 
-同一個檔案也可以改歡迎詞（`Welcome`）、看不懂時的回覆（`Fallback`）。
+同一個檔案也可以改歡迎詞（`Welcome`）、說明的開頭（`HelpIntro`）、看不懂時的回覆（`Fallback`）。
+
+英文版內容在 `faq.en.json`，用 `dotnet run --project src/LineBotDemo --launch-profile http-en` 啟動，或設定環境變數 `FaqFile=faq.en.json`。
 
 ## 部署
 
@@ -145,6 +147,7 @@ dotnet test
 |---|---|
 | `Line__ChannelSecret` | Channel secret |
 | `Line__ChannelAccessToken` | Channel access token |
+| `FaqFile` | 回覆內容檔，例如 `faq.en.json`；沒設定就用 `faq.json` |
 
 ## 專案結構
 
@@ -152,6 +155,7 @@ dotnet test
 src/LineBotDemo/
   Program.cs                    設定、POST /webhook
   faq.json                      回覆內容（店家可自行修改）
+  faq.en.json                   英文回覆內容
   Line/LineSignatureValidator.cs  X-Line-Signature 驗證
   Line/LineMessagingClient.cs     呼叫 LINE Reply API
   Line/LineModels.cs              webhook 與訊息資料結構

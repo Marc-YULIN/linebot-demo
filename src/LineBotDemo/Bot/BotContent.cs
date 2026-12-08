@@ -1,7 +1,7 @@
 namespace LineBotDemo.Bot;
 
 /// <summary>
-/// 機器人的回覆內容，來自 faq.json 的 "Bot" 區段。
+/// 機器人的回覆內容，來自 faq.json（或 FaqFile 指定的檔案）的 "Bot" 區段。
 /// 店家改 faq.json 存檔後會自動重新載入，不用重開程式。
 /// </summary>
 public sealed class BotContent
@@ -10,6 +10,10 @@ public sealed class BotContent
 
     public string ShopName { get; set; } = "";
     public string Welcome { get; set; } = "";
+
+    /// <summary>「說明」回覆的開頭，後面會列出所有主題；{ShopName} 會換成店名。</summary>
+    public string HelpIntro { get; set; } = "{ShopName}可以回答這些問題，點下方按鈕或直接輸入：";
+
     public string Fallback { get; set; } = "";
     public string Unsupported { get; set; } = "";
     public List<FaqEntry> Faq { get; set; } = [];

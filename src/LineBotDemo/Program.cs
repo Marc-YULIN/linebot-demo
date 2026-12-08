@@ -5,8 +5,9 @@ using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// faq.json：回覆內容，存檔後自動重新載入
-builder.Configuration.AddJsonFile("faq.json", optional: false, reloadOnChange: true);
+// 回覆內容，存檔後自動重新載入；FaqFile 可換成其他語言的檔案，例如 faq.en.json
+var faqFile = builder.Configuration["FaqFile"] ?? "faq.json";
+builder.Configuration.AddJsonFile(faqFile, optional: false, reloadOnChange: true);
 
 // 密鑰只從 user-secrets／環境變數讀，缺少時啟動就失敗並說明原因
 builder.Services.AddOptions<LineOptions>()
@@ -28,7 +29,7 @@ var app = builder.Build();
 
 var faqCount = app.Services.GetRequiredService<IOptions<BotContent>>().Value.Faq.Count(f => f.IsValid);
 if (faqCount == 0)
-    throw new InvalidOperationException("faq.json 沒有任何有效的常見問題（每題需要 Title 與 Answer）");
+    throw new InvalidOperationException($"{faqFile} 沒有任何有效的常見問題（每題需要 Title 與 Answer）");
 app.Logger.LogInformation("已載入 {Count} 則常見問題", faqCount);
 
 app.MapGet("/", () => "LINE Bot demo is running. Webhook: POST /webhook");

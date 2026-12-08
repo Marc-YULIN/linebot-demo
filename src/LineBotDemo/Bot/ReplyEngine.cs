@@ -22,7 +22,9 @@ public sealed class ReplyEngine(IOptionsMonitor<BotContent> content)
         var faq = bot.Faq.Where(f => f.IsValid).ToList();
         var input = text.Trim();
 
-        if (HelpCommands.Any(c => input.Equals(c, StringComparison.OrdinalIgnoreCase)))
+        // 店家把 menu 這類指令設成某題的關鍵字時，以店家的設定為準
+        if (HelpCommands.Contains(input, StringComparer.OrdinalIgnoreCase)
+            && !faq.Any(f => f.Keywords.Contains(input, StringComparer.OrdinalIgnoreCase)))
             return Build(ReplyKind.Help, HelpText(bot, faq), faq);
 
         if (Greetings.Any(g => input.Equals(g, StringComparison.OrdinalIgnoreCase)))
@@ -59,7 +61,7 @@ public sealed class ReplyEngine(IOptionsMonitor<BotContent> content)
 
         return faq
             .Select(f => (Entry: f, Score: f.Keywords.Append(f.Title)
-                .Where(k => !string.IsNullOrWhiteSpace(k) && input.Contains(k.Trim(), StringComparison.OrdinalIgnoreCase))
+                .Where(k => !string.IsNullOrWhiteSpace(k) && ContainsKeyword(input, k.Trim()))
                 .Sum(k => k.Trim().Length)))
             .Where(x => x.Score > 0)
             .OrderByDescending(x => x.Score) // 穩定排序，同分保留原順序
@@ -67,11 +69,26 @@ public sealed class ReplyEngine(IOptionsMonitor<BotContent> content)
             .FirstOrDefault();
     }
 
+    /// <summary>
+    /// 英文關鍵字必須從單字開頭比對，否則 location 會命中 cat；
+    /// 不限制結尾，dog 才對得到 dogs。中文沒有單字界線，直接比對。
+    /// </summary>
+    private static bool ContainsKeyword(string input, string keyword)
+    {
+        for (var i = input.IndexOf(keyword, StringComparison.OrdinalIgnoreCase); i >= 0;
+             i = input.IndexOf(keyword, i + 1, StringComparison.OrdinalIgnoreCase))
+        {
+            if (i == 0 || !char.IsAsciiLetter(keyword[0]) || !char.IsAsciiLetter(input[i - 1]))
+                return true;
+        }
+        return false;
+    }
+
     private static string HelpText(BotContent bot, IReadOnlyList<FaqEntry> faq) =>
         faq.Count == 0
             ? bot.Fallback
-            : $"{bot.ShopName}可以回答這些問題，點下方按鈕或直接輸入：\n" +
-              string.Join("\n", faq.Select(f => $"・{f.Title}"));
+            : bot.HelpIntro.Replace("{ShopName}", bot.ShopName) + "\n" +
+              string.Join("\n", faq.Select(f => $"• {f.Title}"));
 
     private static BotReply Build(ReplyKind kind, string text, IReadOnlyList<FaqEntry> faq, string? faqTitle = null)
     {

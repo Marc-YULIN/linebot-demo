@@ -1,0 +1,56 @@
+{
+  "Bot": {
+    "ShopName": "Forest Café (fictional demo shop)",
+    "Welcome": "Welcome to Forest Café (fictional demo shop)! ☕\nI'm the auto-reply assistant. Tap a button below or type a question, such as \"What time do you open?\" or \"Can I bring my dog?\"",
+    "HelpIntro": "{ShopName} can answer these questions. Tap a button below or just type:",
+    "Fallback": "Sorry, I can't answer that one yet 🙏\nTap a button below to see common questions, or type \"help\".\nTo talk to a person, call 02-0000-0000 (demo number).",
+    "Unsupported": "I can only read text messages for now. Tap a button below to see common questions.",
+    "Faq": [
+      {
+        "Title": "Opening hours",
+        "Keywords": [ "what time", "open", "close", "hours", "holiday" ],
+        "Answer": "Opening hours:\nTuesday to Sunday, 09:00–18:00 (last order 17:30)\nClosed on Mondays. Open on public holidays."
+      },
+      {
+        "Title": "Address & directions",
+        "Keywords": [ "address", "where are you", "located", "location", "directions", "how do I get", "metro", "bus" ],
+        "Answer": "Address: 123 Demo Road, Demo City (demo address)\nAbout 5 minutes on foot from Demo Station, Exit 2."
+      },
+      {
+        "Title": "Parking",
+        "Keywords": [ "park", "car", "drive", "driving", "scooter", "motorcycle" ],
+        "Answer": "Scooters can park in front of the shop. For cars, use Demo Parking, 3 minutes away. Spend NT$300 and get 1 hour off."
+      },
+      {
+        "Title": "Reservations",
+        "Keywords": [ "reserve", "reservation", "book", "table", "seat", "group", "party" ],
+        "Answer": "No reservation needed for up to 4 people.\nFor 5 or more, or a private event, please call 02-0000-0000 (demo number) 3 days ahead."
+      },
+      {
+        "Title": "Menu & prices",
+        "Keywords": [ "menu", "price", "how much", "cost", "recommend", "coffee", "latte", "dessert", "cake" ],
+        "Answer": "Popular items:\n• Pour-over coffee from NT$160\n• Latte NT$130\n• Basque cheesecake NT$120\nMinimum order: one drink per person."
+      },
+      {
+        "Title": "Takeout & delivery",
+        "Keywords": [ "takeout", "take out", "takeaway", "to go", "delivery", "deliver" ],
+        "Answer": "All drinks and desserts are available to go. Bring your own cup and save NT$5.\nFor delivery, search for \"Forest Café\" in your delivery app (demo)."
+      },
+      {
+        "Title": "Payment",
+        "Keywords": [ "pay", "card", "credit card", "cash", "mobile payment" ],
+        "Answer": "We accept cash, credit cards and LINE Pay."
+      },
+      {
+        "Title": "Pet policy",
+        "Keywords": [ "pet", "dog", "cat", "puppy" ],
+        "Answer": "Pets are welcome! Please keep them on a leash or in a stroller. We have water bowls in the shop."
+      },
+      {
+        "Title": "Wi-Fi & outlets",
+        "Keywords": [ "wifi", "wi-fi", "internet", "outlet", "charge my", "laptop", "study", "time limit" ],
+        "Answer": "Window seats have power outlets, and Wi-Fi is free.\nNo time limit on weekdays. Weekends are limited to 2 hours at mealtimes."
+      }
+    ]
+  }
+}

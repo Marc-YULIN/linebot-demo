@@ -53,8 +53,8 @@ public class ReplyEngineTests
         var reply = Engine().Reply(input);
         Assert.Equal(ReplyKind.Help, reply.Kind);
         var text = Assert.Single(reply.Messages).Text;
-        Assert.Contains("・營業時間", text);
-        Assert.Contains("・寵物友善", text);
+        Assert.Contains("• 營業時間", text);
+        Assert.Contains("• 寵物友善", text);
         Assert.DoesNotContain("壞掉", text);
     }
 
